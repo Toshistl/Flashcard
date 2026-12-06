@@ -3,260 +3,129 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Шалгалтын билетийн флаш карт (52 карт)</title>
-  <!-- Tailwind CSS ашиглан цэвэрхэн, уншихад хялбар дизайн үүсгэнэ -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body {
-      font-family: "Inter", Arial, sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
-    }
+  <title>Шалгалтын билетийн флаш карт</title>
+  <link rel="stylesheet" href="style.css">
 
-    /* Карт эргүүлэх 3D хөдөлгөөний загвар */
-    .flashcard-scene {
-      perspective: 1000px;
-    }
-
-    .flashcard-box {
-      position: relative;
-      width: 100%;
-      min-height: 270px;
-      transform-style: preserve-3d;
-      transition: transform 0.45s ease;
-      cursor: pointer;
-    }
-
-    .flashcard-box.is-flipped {
-      transform: rotateY(180deg);
-    }
-
-    .flashcard-face {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 28px;
-      border-radius: 16px;
-    }
-
-    .flashcard-back {
-      transform: rotateY(180deg);
-      justify-content: flex-start;
-      overflow-y: auto;
-    }
-
-    code.inline-code {
-      background-color: #e2e8f0;
-      color: #0f172a;
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-family: Consolas, monospace;
-      font-size: 0.92em;
-    }
-
-    pre.code-block {
-      background-color: #0f172a;
-      color: #f8fafc;
-      padding: 14px;
-      border-radius: 12px;
-      font-family: Consolas, Monaco, monospace;
-      font-size: 0.85em;
-      line-height: 1.5;
-      overflow-x: auto;
-      margin: 0;
-      white-space: pre;
-    }
-  </style>
 </head>
-<body class="min-h-screen py-6 px-3 sm:px-6">
-  <div class="max-w-4xl mx-auto">
+<body>
+  <div class="page-container">
 
-    <!-- Толгой хэсэг -->
-    <header class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 mb-5">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <header class="panel">
+      <div class="header-top">
         <div>
-          <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">
-            Шалгалтын билетийн флаш карт
-          </h1>
-          <p class="text-sm text-slate-600 mt-1">
+          <h1 class="page-title">Шалгалтын билетийн флаш карт</h1>
+          <p class="page-subtitle">
             Билет болон асуултаар шүүж, карт дээр дарж хариу, жишээ код болон санамжаа шалгаарай.
           </p>
         </div>
-        <span id="progressBadge" class="inline-flex items-center px-3.5 py-1.5 rounded-full text-sm font-semibold bg-blue-100 text-blue-800 self-start sm:self-auto">
-          Карт 1 / 52
-        </span>
+        <span id="progressBadge" class="progress-badge">Карт 1 / 52</span>
       </div>
 
-      <!-- Түлхүүр үгээр хайх хэсэг -->
-      <div class="mt-4 flex flex-col sm:flex-row gap-2">
+      <div class="search-row">
         <input
           id="searchInput"
           type="text"
+          class="search-input"
           placeholder="Түлхүүр үгээр хайх (жишээ нь: while, slice, reduce, input, улаан)..."
-          class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm sm:text-base text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"
         />
-        <button
-          id="clearSearchBtn"
-          type="button"
-          class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-medium text-sm sm:text-base transition"
-        >
+        <button id="clearSearchBtn" type="button" class="btn btn-clear">
           Хайлт цэвэрлэх
         </button>
       </div>
 
-      <!-- Билетийн болон Асуултын шүүлтүүр -->
-      <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="filter-grid">
         <div>
-          <label for="ticketSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-            Билетээр шүүх (Dropdown)
-          </label>
-          <select
-            id="ticketSelect"
-            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm sm:text-base text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          ></select>
+          <label for="ticketSelect" class="filter-label">Билетээр шүүх</label>
+          <select id="ticketSelect" class="ticket-select"></select>
         </div>
 
         <div>
-          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-            Асуултаар шүүх
-          </span>
-          <div id="questionFilters" class="flex flex-wrap gap-1.5"></div>
+          <span class="filter-label">Асуултаар шүүх</span>
+          <div id="questionFilters" class="button-group"></div>
         </div>
       </div>
 
-      <!-- Билетийн хурдан товчнууд -->
-      <div class="mt-4">
-        <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
-          Билетийн товчнууд
-        </span>
-        <div id="ticketFilters" class="flex flex-wrap gap-2"></div>
+      <div class="ticket-btn-section">
+        <span class="filter-label">Билетийн товчнууд</span>
+        <div id="ticketFilters" class="ticket-btn-group"></div>
       </div>
     </header>
 
-    <!-- Флаш картын үндсэн хэсэг -->
-    <main id="cardArea" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
-      <!-- Картын дээд мэдээлэл -->
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <span id="cardMeta" class="text-xs sm:text-sm font-semibold px-3 py-1 rounded-lg bg-slate-100 text-slate-700">
-          Билет №1 • Асуулт 1
-        </span>
-        <span class="text-xs sm:text-sm text-slate-500">
-          Карт дээр дарж хариуг харна уу
-        </span>
+    <main id="cardArea" class="panel panel-main">
+      <div class="card-top-bar">
+        <span id="cardMeta" class="card-meta">Билет №1 • Асуулт 1</span>
+        <span class="card-helper-note">Карт дээр дарж хариуг харна уу</span>
       </div>
 
-      <!-- Эргэдэг карт -->
       <div class="flashcard-scene">
         <div id="flashcardBox" class="flashcard-box" onclick="flipCard()">
-          <!-- Нүүр тал (Асуулт) -->
-          <div class="flashcard-face bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-200">
-            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">
-              АСУУЛТ
-            </span>
-            <p id="cardFrontText" class="text-lg sm:text-2xl font-semibold text-slate-900 leading-relaxed"></p>
+          <div class="flashcard-face flashcard-front">
+            <span class="face-tag-front">АСУУЛТ</span>
+            <p id="cardFrontText" class="card-front-text"></p>
           </div>
 
-          <!-- Ар тал (Хариу + Жишээ код + Код хуулах товч) -->
-          <div class="flashcard-face flashcard-back bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-200">
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">
-                ХАРИУ &amp; ЖИШЭЭ КОД
-              </span>
+          <div class="flashcard-face flashcard-back">
+            <div class="back-header">
+              <span class="face-tag-back">ХАРИУ &amp; ЖИШЭЭ КОД</span>
               <button
                 id="copyCodeBtn"
                 type="button"
+                class="btn-copy-code"
                 onclick="copyExampleCode(event)"
-                class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition"
               >
                 Код хуулах
               </button>
             </div>
-            <p id="cardBackText" class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed mb-3"></p>
-            <pre id="cardCodeBlock" class="code-block" onclick="event.stopPropagation()"></pre>
+            <p id="cardBackText" class="card-back-text"></p>
+            <pre id="cardCodeBlock" class="code-block" onclick="stopCardFlip(event)"></pre>
           </div>
         </div>
       </div>
 
-      <!-- Санамжийн хэсэг -->
-      <div class="mt-4">
-        <button
-          id="hintBtn"
-          type="button"
-          onclick="toggleHint()"
-          class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-medium text-sm transition"
-        >
+      <div class="hint-section">
+        <button id="hintBtn" type="button" class="btn btn-hint" onclick="toggleHint()">
           Санамж харах
         </button>
-        <div id="hintBox" class="hidden mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-sm sm:text-base text-amber-950"></div>
+        <div id="hintBox" class="hint-box is-hidden"></div>
       </div>
 
-      <!-- Удирдах товчнууд (Өмнөх, Эргүүлэх, Дараагийн, Холих) -->
-      <div class="mt-6 pt-5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2 sm:gap-3">
-          <button
-            id="prevBtn"
-            type="button"
-            onclick="prevCard()"
-            class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-medium text-sm sm:text-base transition disabled:opacity-40"
-          >
+      <div class="controls-bar">
+        <div class="controls-group">
+          <button id="prevBtn" type="button" class="btn btn-prev" onclick="prevCard()">
             ← Өмнөх
           </button>
-          <button
-            id="nextBtn"
-            type="button"
-            onclick="nextCard()"
-            class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm sm:text-base transition disabled:opacity-40"
-          >
+          <button id="nextBtn" type="button" class="btn btn-next" onclick="nextCard()">
             Дараагийн →
           </button>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-3">
-          <button
-            type="button"
-            onclick="flipCard()"
-            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm sm:text-base transition"
-          >
+        <div class="controls-group">
+          <button type="button" class="btn btn-flip" onclick="flipCard()">
             Карт эргүүлэх
           </button>
-          <button
-            type="button"
-            onclick="shuffleCards()"
-            class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-medium text-sm sm:text-base transition"
-          >
+          <button type="button" class="btn btn-shuffle" onclick="shuffleCards()">
             Холих (Shuffle)
           </button>
         </div>
       </div>
     </main>
 
-    <!-- Хайлт таарахгүй үед гарах мэдэгдэл -->
-    <div id="emptyState" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center">
-      <p class="text-lg font-semibold text-slate-800">Тохирох флаш карт олдсонгүй.</p>
-      <p class="text-sm text-slate-500 mt-1">Өөр үгээр хайх эсвэл "Бүгд" товчийг дарна уу.</p>
+    <div id="emptyState" class="panel empty-state is-hidden">
+      <p class="empty-title">Тохирох флаш карт олдсонгүй.</p>
+      <p class="empty-desc">Өөр үгээр хайх эсвэл "Бүгд" товчийг дарна уу.</p>
     </div>
 
   </div>
 
   <script>
-    // Бүх 52 флаш картын өгөгдөл (Асуулт 1, 2, 3, 4 болон 1а, 1б, 2а, 2б, 2в нэршилтэй + жишээ код)
-    const flashcards = [
-      // Билет №1
+    var flashcards = [
       {
         ticket: 1,
         questionGroup: 1,
         questionLabel: "Асуулт 1",
         front: "Билет №1, Асуулт 1: 10 ширхэг санамсаргүй тоо үүсгэж <h1> тагт хэвлэх",
         back: "`for` давталтыг 10 удаа ажиллуулж `Math.floor(Math.random() * 100)` тоог массивт нэмээд `<h1>` элементийн `textContent` болгон хэвлэнэ.",
-        code: `const toonuud = [];
-for (let i = 0; i < 10; i++) {
-  toonuud.push(Math.floor(Math.random() * 100));
-}
-document.getElementById("garalt").textContent = toonuud.join(", ");`,
+        code: "const toonuud = [];\nfor (let i = 0; i < 10; i++) {\n  toonuud.push(Math.floor(Math.random() * 100));\n}\ndocument.getElementById(\"garalt\").textContent = toonuud.join(\", \");",
         hint: "`Math.random()` 0-ээс 1 хооронд бутархай тоо гаргадаг, `Math.floor()` бүхэл болгодог."
       },
       {
@@ -265,10 +134,7 @@ document.getElementById("garalt").textContent = toonuud.join(", ");`,
         questionLabel: "Асуулт 2а",
         front: "Билет №1, Асуулт 2а: `push` массивын метод",
         back: "Массивын хамгийн төгсгөлд шинэ элемент нэмж, массивын шинэ уртыг буцаана.",
-        code: `const jims = ["алим", "гадил"];
-const shineUrt = jims.push("жүрж");
-console.log(jims);     // ["алим", "гадил", "жүрж"]
-console.log(shineUrt); // 3`,
+        code: "const jims = [\"алим\", \"гадил\"];\nconst shineUrt = jims.push(\"жүрж\");\nconsole.log(jims);\nconsole.log(shineUrt);",
         hint: "Төгсгөл рүү түлхэж оруулна гэж төсөөлөөрэй."
       },
       {
@@ -277,10 +143,7 @@ console.log(shineUrt); // 3`,
         questionLabel: "Асуулт 2б",
         front: "Билет №1, Асуулт 2б: `pop` массивын метод",
         back: "Массивын хамгийн сүүлийн элементийг устгаж, хасагдсан тэр элементийг буцаана.",
-        code: `const jims = ["алим", "гадил", "жүрж"];
-const hasagdsan = jims.pop();
-console.log(hasagdsan); // "жүрж"
-console.log(jims);      // ["алим", "гадил"]`,
+        code: "const jims = [\"алим\", \"гадил\", \"жүрж\"];\nconst hasagdsan = jims.pop();\nconsole.log(hasagdsan);\nconsole.log(jims);",
         hint: "Төгсгөлөөс сугалж авна гэж санаарай."
       },
       {
@@ -289,9 +152,7 @@ console.log(jims);      // ["алим", "гадил"]`,
         questionLabel: "Асуулт 2в",
         front: "Билет №1, Асуулт 2в: `reduce` массивын метод",
         back: "Массивын бүх элементийг дараалан боловсруулж нэг хуримтлагдсан утга (жишээ нь нийлбэр) болгон хураана.",
-        code: `const toonuud = [10, 20, 30];
-const niilber = toonuud.reduce((niilber, too) => niilber + too, 0);
-console.log(niilber); // 60`,
+        code: "const toonuud = [10, 20, 30];\nlet niilber = 0;\nfor (let i = 0; i < toonuud.length; i++) {\n  niilber = niilber + toonuud[i];\n}\nconsole.log(niilber);",
         hint: "Олон тоог нэг нийлбэр болгон багасгана."
       },
       {
@@ -300,12 +161,7 @@ console.log(niilber); // 60`,
         questionLabel: "Асуулт 3",
         front: "Билет №1, Асуулт 3: HTML `<input>`-ээс утга авч нийлбэр гаргах",
         back: "`<input>`-ийн `value`-г авч зай эсвэл таслалаар салгаад `Number()` болгон хувиргаж хооронд нь нэмнэ.",
-        code: `// <input id="tooInput" placeholder="10, 20, 30">
-const utga = document.getElementById("tooInput").value;
-const niilber = utga.split(",")
-  .map(x => Number(x.trim()))
-  .reduce((a, b) => a + b, 0);
-document.getElementById("hariu").textContent = "Нийлбэр: " + niilber;`,
+        code: "const utga = document.getElementById(\"tooInput\").value;\nconst heseg = utga.split(\",\");\nlet niilber = 0;\nfor (let i = 0; i < heseg.length; i++) {\n  niilber = niilber + Number(heseg[i].trim());\n}\ndocument.getElementById(\"hariu\").textContent = \"Нийлбэр: \" + niilber;",
         hint: "`<input>`-ээс орж ирсэн утга эхлээд текст байдаг тул `Number()` ашиглана."
       },
       {
@@ -314,29 +170,16 @@ document.getElementById("hariu").textContent = "Нийлбэр: " + niilber;`,
         questionLabel: "Асуулт 4",
         front: "Билет №1, Асуулт 4: `for...in` давталтаар 'javascript' үгийн 'a' үсгийг 'f' болгох",
         back: "`for...in` давталтаар тэмдэгт мөрийн индекс бүрээр гүйж, `'a'` таарвал `'f'`, бусад үед тухайн үсгийг шинэ мөрт нэмнэ.",
-        code: `const ug = "javascript";
-let shineUg = "";
-for (let i in ug) {
-  shineUg += (ug[i] === "a") ? "f" : ug[i];
-}
-console.log(shineUg); // "jfvfscript"`,
+        code: "const ug = \"javascript\";\nlet shineUg = \"\";\nfor (let i in ug) {\n  if (ug[i] === \"a\") {\n    shineUg = shineUg + \"f\";\n  } else {\n    shineUg = shineUg + ug[i];\n  }\n}\nconsole.log(shineUg);",
         hint: "`for...in` нь индекс (`0, 1, 2...`) өгдөг тул `ug[i]` гэж хандана."
       },
-
-      // Билет №2
       {
         ticket: 2,
         questionGroup: 1,
         questionLabel: "Асуулт 1а",
         front: "Билет №2, Асуулт 1а: 100 хүртэлх 10 санамсаргүй тоог 10 тагт хэвлэх",
-        back: "`for` давталтаар 10 удаа `Math.floor(Math.random() * 101)` тоо гаргаж, тус бүрд нь `<span>` эсвэл `<p>` таг үүсгэн дэлгэцэд нэмнэ.",
-        code: `const sav = document.getElementById("sav");
-for (let i = 0; i < 10; i++) {
-  const too = Math.floor(Math.random() * 101);
-  const p = document.createElement("p");
-  p.textContent = too;
-  sav.appendChild(p);
-}`,
+        back: "`for` давталтаар 10 удаа `Math.floor(Math.random() * 101)` тоо гаргаж, тус бүрд нь `<p>` эсвэл `<span>` таг үүсгэн дэлгэцэд нэмнэ.",
+        code: "const sav = document.getElementById(\"sav\");\nfor (let i = 0; i < 10; i++) {\n  const too = Math.floor(Math.random() * 101);\n  const p = document.createElement(\"p\");\n  p.textContent = too;\n  sav.appendChild(p);\n}",
         hint: "0-ээс 100 хүртэлх бүхэл тоо авахад `101`-ээр үржүүлнэ."
       },
       {
@@ -344,12 +187,9 @@ for (let i = 0; i < 10; i++) {
         questionGroup: 1,
         questionLabel: "Асуулт 1б",
         front: "Билет №2, Асуулт 1б: 10 тооны хамгийн их ба хамгийн бага утгыг `<h1>` тагт хэвлэх",
-        back: "`Math.max(...arr)`-аар хамгийн ихийг, `Math.min(...arr)`-аар хамгийн багыг олж `<h1>` тагт бичнэ.",
-        code: `const arr = [12, 45, 3, 88, 21, 9, 64, 50, 17, 32];
-const ih = Math.max(...arr);
-const baga = Math.min(...arr);
-document.querySelector("h1").textContent = "Их: " + ih + ", Бага: " + baga;`,
-        hint: "`...` тэмдэг массивын тоонуудыг задалж өгнө."
+        back: "Давталт ашиглан массивын хамгийн их ба хамгийн бага тоог олж `<h1>` тагт хэвлэнэ.",
+        code: "const arr = [12, 45, 3, 88, 21, 9, 64, 50, 17, 32];\nlet ih = arr[0];\nlet baga = arr[0];\nfor (let i = 1; i < arr.length; i++) {\n  if (arr[i] > ih) {\n    ih = arr[i];\n  }\n  if (arr[i] < baga) {\n    baga = arr[i];\n  }\n}\ndocument.querySelector(\"h1\").textContent = \"Их: \" + ih + \", Бага: \" + baga;",
+        hint: "Эхний элементийг `ih` болон `baga` болгон авч бусадтай нь жишиж болно."
       },
       {
         ticket: 2,
@@ -357,10 +197,7 @@ document.querySelector("h1").textContent = "Их: " + ih + ", Бага: " + baga
         questionLabel: "Асуулт 2",
         front: "Билет №2, Асуулт 2: `reduce`, `pop`, `push` давтан санах",
         back: "`push` төгсгөлд нэмнэ, `pop` төгсгөлөөс хасна, `reduce` нийлбэр эсвэл нэгтгэсэн утга гаргана.",
-        code: `const d = [5, 10];
-d.push(15);      // [5, 10, 15]
-d.pop();         // [5, 10]
-const sum = d.reduce((a, b) => a + b, 0); // 15`,
+        code: "const d = [5, 10];\nd.push(15);\nd.pop();\nlet sum = 0;\nfor (let i = 0; i < d.length; i++) {\n  sum = sum + d[i];\n}\nconsole.log(sum);",
         hint: "Билет №1-ийн 2-р асуулттай ижил үндсэн аргууд."
       },
       {
@@ -369,11 +206,7 @@ const sum = d.reduce((a, b) => a + b, 0); // 15`,
         questionLabel: "Асуулт 3",
         front: "Билет №2, Асуулт 3: 100x100 улаан `<div>`-ийн арын өнгийг товч дарахад цэнхэр болгох",
         back: "Товчны `onclick` дээр `div.style.backgroundColor = \"blue\"` гэж бичнэ.",
-        code: `// <div id="box" style="width:100px;height:100px;background:red;"></div>
-// <button onclick="solih()">Цэнхэр болгох</button>
-function solih() {
-  document.getElementById("box").style.backgroundColor = "blue";
-}`,
+        code: "function solih() {\n  document.getElementById(\"box\").style.backgroundColor = \"blue\";\n}",
         hint: "`width: 100px; height: 100px; background: red;` байх `<div>`-ийг авна."
       },
       {
@@ -382,26 +215,16 @@ function solih() {
         questionLabel: "Асуулт 4",
         front: "Билет №2, Асуулт 4: `for...of` давталтаар 'javascript'-ийн 'a' үсгийг хасах",
         back: "`for (let useg of \"javascript\")` давталтаар `useg !== \"a\"` байвал шинэ тэмдэгт мөрт залгаж авна.",
-        code: `let hariu = "";
-for (let useg of "javascript") {
-  if (useg !== "a") {
-    hariu += useg;
-  }
-}
-console.log(hariu); // "jvscript"`,
+        code: "let hariu = \"\";\nfor (let useg of \"javascript\") {\n  if (useg !== \"a\") {\n    hariu = hariu + useg;\n  }\n}\nconsole.log(hariu);",
         hint: "`for...of` нь индекс биш шууд үсгийг нь гаргаж өгдөг."
       },
-
-      // Билет №3
       {
         ticket: 3,
         questionGroup: 1,
         questionLabel: "Асуулт 1а",
         front: "Билет №3, Асуулт 1а: 6 хүртэлх 2 санамсаргүй тоог `<h2>` тагт хэвлэх",
         back: "Хоёр хувьсагчид `Math.floor(Math.random() * 7)` тоо авч `<h2>` элементийн текст болгон хэвлэнэ.",
-        code: `const too1 = Math.floor(Math.random() * 7);
-const too2 = Math.floor(Math.random() * 7);
-document.querySelector("h2").textContent = too1 + " ба " + too2;`,
+        code: "const too1 = Math.floor(Math.random() * 7);\nconst too2 = Math.floor(Math.random() * 7);\ndocument.querySelector(\"h2\").textContent = too1 + \" ба \" + too2;",
         hint: "0-ээс 6 хүртэлх бүхэл тоо авахад `7`-оор үржүүлнэ."
       },
       {
@@ -409,11 +232,8 @@ document.querySelector("h2").textContent = too1 + " ба " + too2;`,
         questionGroup: 1,
         questionLabel: "Асуулт 1б",
         front: "Билет №3, Асуулт 1б: 2 санамсаргүй тооны хамгийн их утгыг ногоон өнгөөр `<h1>` тагт харуулах",
-        back: "`Math.max(a, b)` эсвэл `if` нөхцөлөөр ихийг нь олж, `<h1>` элементийн `style.color = \"green\"` болгон хэвлэнэ.",
-        code: `const ihToo = Math.max(too1, too2);
-const h1 = document.querySelector("h1");
-h1.textContent = "Хамгийн их: " + ihToo;
-h1.style.color = "green";`,
+        back: "`if` нөхцөлөөр хоёр тооны ихийг нь олж, `<h1>` элементийн `style.color = \"green\"` болгон хэвлэнэ.",
+        code: "let ihToo = too1;\nif (too2 > too1) {\n  ihToo = too2;\n}\nconst h1 = document.querySelector(\"h1\");\nh1.textContent = \"Хамгийн их: \" + ihToo;\nh1.style.color = \"green\";",
         hint: "Өнгө солиход `style.color` шинж чанар ашиглана."
       },
       {
@@ -422,9 +242,7 @@ h1.style.color = "green";`,
         questionLabel: "Асуулт 2а",
         front: "Билет №3, Асуулт 2а: Саруудын массиваас Aug, Sep, Oct, Nov-ийг `slice` ашиглан авах",
         back: "`months.slice(7, 11)` нь 7-оос 10-р индекс хүртэлх 4 сарыг хуулж шинэ массив буцаана (эх массивыг өөрчлөхгүй).",
-        code: `const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const heseg = months.slice(7, 11);
-console.log(heseg); // ["Aug", "Sep", "Oct", "Nov"]`,
+        code: "const months = [\"Jan\",\"Feb\",\"Mar\",\"Apr\",\"May\",\"Jun\",\"Jul\",\"Aug\",\"Sep\",\"Oct\",\"Nov\",\"Dec\"];\nconst heseg = months.slice(7, 11);\nconsole.log(heseg);",
         hint: "`slice(эхлэхИндекс, төгсөхИндекс)` — төгсөх индекс орохгүй."
       },
       {
@@ -433,9 +251,7 @@ console.log(heseg); // ["Aug", "Sep", "Oct", "Nov"]`,
         questionLabel: "Асуулт 2б",
         front: "Билет №3, Асуулт 2б: Саруудын массиваас Aug, Sep, Oct, Nov-ийг `splice` ашиглан авах",
         back: "`months.splice(7, 4)` нь 7-р индексээс эхэлж 4 элементийг тасдан авч буцаана (эх массивыг өөрчилнө).",
-        code: `const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const tasalsan = months.splice(7, 4);
-console.log(tasalsan); // ["Aug", "Sep", "Oct", "Nov"]`,
+        code: "const months = [\"Jan\",\"Feb\",\"Mar\",\"Apr\",\"May\",\"Jun\",\"Jul\",\"Aug\",\"Sep\",\"Oct\",\"Nov\",\"Dec\"];\nconst tasalsan = months.splice(7, 4);\nconsole.log(tasalsan);",
         hint: "`splice(эхлэхИндекс, устгахТоо)` — эх массивыг шууд өөрчилдөг."
       },
       {
@@ -444,22 +260,16 @@ console.log(tasalsan); // ["Aug", "Sep", "Oct", "Nov"]`,
         questionLabel: "Асуулт 2в",
         front: "Билет №3, Асуулт 2в: `indexOf` массивын метод",
         back: "Хайж буй элементийн массивын эхлэлээс тоолох индекс дугаарыг буцаана (олдохгүй бол `-1`).",
-        code: `const months = ["Jan", "Feb", "Aug", "Sep"];
-const idx = months.indexOf("Aug");
-console.log(idx); // 2`,
-        hint: "Жишээ нь `months.indexOf(\"Aug\")` нь `7` буцаана."
+        code: "const months = [\"Jan\", \"Feb\", \"Aug\", \"Sep\"];\nconst idx = months.indexOf(\"Aug\");\nconsole.log(idx);",
+        hint: "Элемент массивын хэддүгээр индекст байгааг олно."
       },
       {
         ticket: 3,
         questionGroup: 3,
         questionLabel: "Асуулт 3",
         front: "Билет №3, Асуулт 3: HTML `<input>`-ээс утга авч нийлбэр гаргах",
-        back: "Оролтын утгыг тоо болгон хувиргаж давталт эсвэл `reduce` ашиглан нийлбэрийг нь бодож дэлгэцэд гаргана.",
-        code: `const text = document.getElementById("orolt").value;
-const toonuud = text.trim().split(/\\s+/).map(Number);
-let niilber = 0;
-for (let t of toonuud) niilber += t;
-document.getElementById("dun").textContent = niilber;`,
+        back: "Оролтын утгыг тоо болгон хувиргаж давталт ашиглан нийлбэрийг нь бодож дэлгэцэд гаргана.",
+        code: "const text = document.getElementById(\"orolt\").value;\nconst toonuud = text.trim().split(\",\");\nlet niilber = 0;\nfor (let i = 0; i < toonuud.length; i++) {\n  niilber = niilber + Number(toonuud[i].trim());\n}\ndocument.getElementById(\"dun\").textContent = niilber;",
         hint: "Билет №1-ийн 3-р асуулттай ижил зарчим."
       },
       {
@@ -468,24 +278,16 @@ document.getElementById("dun").textContent = niilber;`,
         questionLabel: "Асуулт 4",
         front: "Билет №3, Асуулт 4: `while` давталтаар гараас stop оруултал давтах",
         back: "`while (ug !== \"stop\")` нөхцөлтэй давталт ашиглан `stop` бичих хүртэл утга авч давтана.",
-        code: `let ug = "";
-while (ug !== "stop") {
-  ug = prompt("'stop' гэж бичвэл зогсоно:");
-}
-alert("Давталт дууслаа!");`,
+        code: "let ug = \"\";\nwhile (ug !== \"stop\") {\n  ug = prompt(\"'stop' гэж бичвэл зогсоно:\");\n}\nconsole.log(\"Давталт дууслаа!\");",
         hint: "Нөхцөл нь үнэн байх хугацаанд `while` тасралтгүй ажиллана."
       },
-
-      // Билет №4
       {
         ticket: 4,
         questionGroup: 1,
         questionLabel: "Асуулт 1а",
         front: "Билет №4, Асуулт 1а: 20 хүртэлх 2 санамсаргүй тоог `<h2>` тагт хэвлэх",
         back: "`Math.floor(Math.random() * 21)` ашиглан 0–20 хоорондын 2 бүхэл тоо үүсгэж `<h2>` тагт бичнэ.",
-        code: `const a = Math.floor(Math.random() * 21);
-const b = Math.floor(Math.random() * 21);
-document.querySelector("h2").textContent = "Тоонууд: " + a + ", " + b;`,
+        code: "const a = Math.floor(Math.random() * 21);\nconst b = Math.floor(Math.random() * 21);\ndocument.querySelector(\"h2\").textContent = \"Тоонууд: \" + a + \", \" + b;",
         hint: "20 хүртэл багтаан тооцоход `21`-ээр үржүүлнэ."
       },
       {
@@ -493,12 +295,9 @@ document.querySelector("h2").textContent = "Тоонууд: " + a + ", " + b;`,
         questionGroup: 1,
         questionLabel: "Асуулт 1б",
         front: "Билет №4, Асуулт 1б: 2 санамсаргүй тооны хамгийн бага утгыг улаан өнгөөр `<h1>` тагт харуулах",
-        back: "`Math.min(a, b)` эсвэл `if` ашиглан багыг нь олж, `<h1>` тагт `style.color = \"red\"` болгон хэвлэнэ.",
-        code: `const baga = Math.min(a, b);
-const h1 = document.querySelector("h1");
-h1.textContent = "Хамгийн бага: " + baga;
-h1.style.color = "red";`,
-        hint: "Хамгийн багыг олоход `<` тэмдэг эсвэл `Math.min` ашиглана."
+        back: "`if` ашиглан хоёр тооны багыг нь олж, `<h1>` тагт `style.color = \"red\"` болгон хэвлэнэ.",
+        code: "let baga = a;\nif (b < a) {\n  baga = b;\n}\nconst h1 = document.querySelector(\"h1\");\nh1.textContent = \"Хамгийн бага: \" + baga;\nh1.style.color = \"red\";",
+        hint: "Хамгийн багыг олоход `<` тэмдэг ашиглана."
       },
       {
         ticket: 4,
@@ -506,10 +305,7 @@ h1.style.color = "red";`,
         questionLabel: "Асуулт 2а",
         front: "Билет №4, Асуулт 2а: `shift` массивын метод",
         back: "Массивын хамгийн эхний (`0`-р индексийн) элементийг устгаж, тэр хасагдсан элементийг буцаана.",
-        code: `const too = [100, 200, 300];
-const ehnii = too.shift();
-console.log(ehnii); // 100
-console.log(too);   // [200, 300]`,
+        code: "const too = [100, 200, 300];\nconst ehnii = too.shift();\nconsole.log(ehnii);\nconsole.log(too);",
         hint: "Эхнээс нь хасна (`pop` нь төгсгөлөөс хасдаг)."
       },
       {
@@ -518,9 +314,7 @@ console.log(too);   // [200, 300]`,
         questionLabel: "Асуулт 2б",
         front: "Билет №4, Асуулт 2б: `unshift` массивын метод",
         back: "Массивын хамгийн эхэнд нэг буюу хэд хэдэн шинэ элемент нэмж, шинэ уртыг буцаана.",
-        code: `const too = [200, 300];
-too.unshift(100);
-console.log(too); // [100, 200, 300]`,
+        code: "const too = [200, 300];\ntoo.unshift(100);\nconsole.log(too);",
         hint: "Эхэнд нь нэмнэ (`push` нь төгсгөлд нэмдэг)."
       },
       {
@@ -529,9 +323,7 @@ console.log(too); // [100, 200, 300]`,
         questionLabel: "Асуулт 2в",
         front: "Билет №4, Асуулт 2в: `lastIndexOf` массивын метод",
         back: "Массив дотроос тухайн утга хамгийн сүүлд хаана таарсны индексийг буцаана.",
-        code: `const usguud = ["a", "b", "a", "c"];
-const suuliinIdx = usguud.lastIndexOf("a");
-console.log(suuliinIdx); // 2`,
+        code: "const usguud = [\"a\", \"b\", \"a\", \"c\"];\nconst suuliinIdx = usguud.lastIndexOf(\"a\");\nconsole.log(suuliinIdx);",
         hint: "Баруун талаас нь буюу төгсгөлөөс нь эхэлж сүүлийн тохиолдлыг хайна."
       },
       {
@@ -540,30 +332,16 @@ console.log(suuliinIdx); // 2`,
         questionLabel: "Асуулт 3 ба 4",
         front: "Билет №4, Асуулт 3 ба 4: Input-ээс нийлбэр болон `while` (stop) давталт",
         back: "`<input>`-ээс тоо авч нэмэх ба `while` давталтаар `\"stop\"` орж иртэл давтаж ажиллуулна.",
-        code: `let niilber = 0;
-let orolt = "";
-while (orolt !== "stop") {
-  orolt = prompt("Тоо эсвэл 'stop' оруулна уу:");
-  if (orolt !== "stop" && orolt !== null && orolt.trim() !== "") {
-    niilber += Number(orolt);
-  }
-}
-console.log("Нийлбэр:", niilber);`,
+        code: "let niilber = 0;\nlet orolt = \"\";\nwhile (orolt !== \"stop\") {\n  orolt = prompt(\"Тоо эсвэл 'stop' оруулна уу:\");\n  if (orolt !== \"stop\" && orolt !== null && orolt.trim() !== \"\") {\n    niilber = niilber + Number(orolt);\n  }\n}\nconsole.log(\"Нийлбэр:\", niilber);",
         hint: "Билет №3-ын 3, 4-р асуулттай ижил үндсэн логик."
       },
-
-      // Билет №5
       {
         ticket: 5,
         questionGroup: 1,
         questionLabel: "Асуулт 1а",
         front: "Билет №5, Асуулт 1а: 100 хүртэлх 10 санамсаргүй тоог `<h2>` тагт хэвлэх",
         back: "`for` давталтаар 10 ширхэг санамсаргүй тоо үүсгэж массивт хадгалаад `<h2>` тагт хэвлэнэ.",
-        code: `const arr = [];
-for (let i = 0; i < 10; i++) {
-  arr.push(Math.floor(Math.random() * 101));
-}
-document.querySelector("h2").textContent = arr.join(", ");`,
+        code: "const arr = [];\nfor (let i = 0; i < 10; i++) {\n  arr.push(Math.floor(Math.random() * 101));\n}\ndocument.querySelector(\"h2\").textContent = arr.join(\", \");",
         hint: "`Math.floor(Math.random() * 101)` ашиглана."
       },
       {
@@ -572,14 +350,7 @@ document.querySelector("h2").textContent = arr.join(", ");`,
         questionLabel: "Асуулт 1б",
         front: "Билет №5, Асуулт 1б: Хамгийн бага ба хамгийн их утгын байрыг сольж улаанаар `<h1>` тагт хэвлэх",
         back: "Хамгийн бага ба хамгийн их тооны индексийг олоод түр хувьсагч ашиглан байрыг нь сольж, улаан өнгөөр `<h1>` тагт хэвлэнэ.",
-        code: `const minIdx = arr.indexOf(Math.min(...arr));
-const maxIdx = arr.indexOf(Math.max(...arr));
-const tur = arr[minIdx];
-arr[minIdx] = arr[maxIdx];
-arr[maxIdx] = tur;
-const h1 = document.querySelector("h1");
-h1.textContent = arr.join(", ");
-h1.style.color = "red";`,
+        code: "let minIdx = 0;\nlet maxIdx = 0;\nfor (let i = 1; i < arr.length; i++) {\n  if (arr[i] < arr[minIdx]) {\n    minIdx = i;\n  }\n  if (arr[i] > arr[maxIdx]) {\n    maxIdx = i;\n  }\n}\nconst tur = arr[minIdx];\narr[minIdx] = arr[maxIdx];\narr[maxIdx] = tur;\nconst h1 = document.querySelector(\"h1\");\nh1.textContent = arr.join(\", \");\nh1.style.color = \"red\";",
         hint: "Хоёр утгын байр солиход завсрын (`tur`) хувьсагч хэрэгтэй байдаг."
       },
       {
@@ -588,10 +359,7 @@ h1.style.color = "red";`,
         questionLabel: "Асуулт 2",
         front: "Билет №5, Асуулт 2: `shift`, `unshift`, `pop` массивын аргууд",
         back: "`unshift` эхэнд нэмнэ, `shift` эхнээс хасна, `pop` төгсгөлөөс хасна.",
-        code: `const m = [2, 3];
-m.unshift(1); // [1, 2, 3]
-m.pop();     // [1, 2]
-m.shift();   // [2]`,
+        code: "const m = [2, 3];\nm.unshift(1);\nm.pop();\nm.shift();\nconsole.log(m);",
         hint: "Эхлэл болон төгсгөлөөс элемент нэмэх/хасах үндсэн аргууд."
       },
       {
@@ -600,9 +368,7 @@ m.shift();   // [2]`,
         questionLabel: "Асуулт 3",
         front: "Билет №5, Асуулт 3: HTML `<input>`-ээс утга авч нийлбэр гаргах",
         back: "Оруулсан тоонуудыг салгаж тоон хэлбэрт оруулан хооронд нь нэмж нийлбэрийг харуулна.",
-        code: `const utga = document.getElementById("tooInput").value;
-const niilber = utga.split(",").reduce((sum, x) => sum + Number(x.trim()), 0);
-document.getElementById("hariu").textContent = niilber;`,
+        code: "const utga = document.getElementById(\"tooInput\").value;\nconst heseg = utga.split(\",\");\nlet niilber = 0;\nfor (let i = 0; i < heseg.length; i++) {\n  niilber = niilber + Number(heseg[i].trim());\n}\ndocument.getElementById(\"hariu\").textContent = niilber;",
         hint: "Билет №1-ийн 3-р асуулттай ижил."
       },
       {
@@ -611,31 +377,16 @@ document.getElementById("hariu").textContent = niilber;`,
         questionLabel: "Асуулт 4",
         front: "Билет №5, Асуулт 4: 1 .. 999999999 тоон загварыг `<body>` дотор хэвлэх",
         back: "Гадна `for` давталт 1-ээс 9 хүртэл гүйж, дотор `for` давталт тухайн тоог `i` удаа давтан хэвлэж шинэ мөр (`<br>`) авна.",
-        code: `for (let i = 1; i <= 9; i++) {
-  let mor = "";
-  for (let j = 1; j <= i; j++) {
-    mor += i;
-  }
-  document.body.innerHTML += mor + "<br>";
-}`,
+        code: "for (let i = 1; i <= 9; i++) {\n  let mor = \"\";\n  for (let j = 1; j <= i; j++) {\n    mor = mor + i;\n  }\n  document.body.innerHTML = document.body.innerHTML + mor + \"<br>\";\n}",
         hint: "1-р мөрөнд нэг `1`, 2-р мөрөнд хоёр `2`, ... 9-р мөрөнд есөн `9` гарна."
       },
-
-      // Билет №6
       {
         ticket: 6,
         questionGroup: 1,
         questionLabel: "Асуулт 1",
         front: "Билет №6, Асуулт 1: 100 хүртэлх 10 санамсаргүй тоо `<h2>`-д, бага/их байр сольж улаанаар `<h1>`-д",
         back: "10 санамсаргүй тоог `<h2>`-д харуулж, хамгийн их ба багын байрыг сольсон массивыг улаан өнгөөр `<h1>`-д хэвлэнэ.",
-        code: `const arr = Array.from({ length: 10 }, () => Math.floor(Math.random() * 101));
-document.querySelector("h2").textContent = arr.join(", ");
-const minI = arr.indexOf(Math.min(...arr));
-const maxI = arr.indexOf(Math.max(...arr));
-[arr[minI], arr[maxI]] = [arr[maxI], arr[minI]];
-const h1 = document.querySelector("h1");
-h1.textContent = arr.join(", ");
-h1.style.color = "red";`,
+        code: "const arr = [];\nfor (let i = 0; i < 10; i++) {\n  arr.push(Math.floor(Math.random() * 101));\n}\ndocument.querySelector(\"h2\").textContent = arr.join(\", \");\nlet minI = 0;\nlet maxI = 0;\nfor (let i = 1; i < arr.length; i++) {\n  if (arr[i] < arr[minI]) {\n    minI = i;\n  }\n  if (arr[i] > arr[maxI]) {\n    maxI = i;\n  }\n}\nconst tur = arr[minI];\narr[minI] = arr[maxI];\narr[maxI] = tur;\nconst h1 = document.querySelector(\"h1\");\nh1.textContent = arr.join(\", \");\nh1.style.color = \"red\";",
         hint: "Билет №5-ын 1-р асуулттай ижил логик."
       },
       {
@@ -644,10 +395,7 @@ h1.style.color = "red";`,
         questionLabel: "Асуулт 2",
         front: "Билет №6, Асуулт 2: `slice`, `push`, `pop` массивын аргууд",
         back: "`push` төгсгөлд нэмнэ, `pop` төгсгөлөөс хасна, `slice` заасан хэсгийг хуулж шинэ массив үүсгэнэ.",
-        code: `const a = [10, 20, 30, 40];
-a.push(50);          // [10, 20, 30, 40, 50]
-a.pop();             // [10, 20, 30, 40]
-const b = a.slice(1, 3); // [20, 30]`,
+        code: "const a = [10, 20, 30, 40];\na.push(50);\na.pop();\nconst b = a.slice(1, 3);\nconsole.log(b);",
         hint: "`slice` нь эх массивыг хэвээр үлдээдэг."
       },
       {
@@ -656,13 +404,7 @@ const b = a.slice(1, 3); // [20, 30]`,
         questionLabel: "Асуулт 3",
         front: "Билет №6, Асуулт 3: HTML `<input>`-ээс утга авч үржвэр гаргах",
         back: "Оруулсан тоонуудыг салгаж тоо болгон хувиргаад үржүүлэх хувьсагчид (`urjver = 1`) дараалан үржүүлж гаргана.",
-        code: `const text = document.getElementById("tooInput").value;
-const toonuud = text.split(",").map(x => Number(x.trim()));
-let urjver = 1;
-for (let t of toonuud) {
-  urjver *= t;
-}
-document.getElementById("hariu").textContent = "Үржвэр: " + urjver;`,
+        code: "const text = document.getElementById(\"tooInput\").value;\nconst toonuud = text.split(\",\");\nlet urjver = 1;\nfor (let i = 0; i < toonuud.length; i++) {\n  urjver = urjver * Number(toonuud[i].trim());\n}\ndocument.getElementById(\"hariu\").textContent = \"Үржвэр: \" + urjver;",
         hint: "Үржвэрийн эхлэх утгыг `0` биш `1` гэж авна."
       },
       {
@@ -671,28 +413,17 @@ document.getElementById("hariu").textContent = "Үржвэр: " + urjver;`,
         questionLabel: "Асуулт 4",
         front: "Билет №6, Асуулт 4: 123456789-ээс 1 хүртэл буурах загвар хэвлэх",
         back: "Урвуу `for` давталтаар (`i = 9`-өөс `1` хүртэл бууруулан) `\"123456789\".slice(0, i)` хэвлэнэ.",
-        code: `const str = "123456789";
-for (let i = 9; i >= 1; i--) {
-  document.body.innerHTML += str.slice(0, i) + "<br>";
-}`,
+        code: "const str = \"123456789\";\nfor (let i = 9; i >= 1; i--) {\n  document.body.innerHTML = document.body.innerHTML + str.slice(0, i) + \"<br>\";\n}",
         hint: "Мөр бүрд сүүлийн цифр нь нэгээр цөөрч `1` хүртэл буурна."
       },
-
-      // Билет №7
       {
         ticket: 7,
         questionGroup: 1,
         questionLabel: "Асуулт 1",
         front: "Билет №7, Асуулт 1: 20 хүртэлх 2 санамсаргүй тоо — бага нь улаан, их нь ногоон `<h1>`-д",
         back: "2 санамсаргүй тоог `<h2>`-д хэвлэж, хамгийн багыг улаан, хамгийн ихийг ногоон өнгөөр `<h1>` тагт харуулна.",
-        code: `const x = Math.floor(Math.random() * 21);
-const y = Math.floor(Math.random() * 21);
-document.querySelector("h2").textContent = x + ", " + y;
-const h1 = document.querySelector("h1");
-const baga = Math.min(x, y);
-const ih = Math.max(x, y);
-h1.innerHTML = '<span style="color:red">' + baga + '</span> | <span style="color:green">' + ih + '</span>';`,
-        hint: "`Math.min` болон `Math.max` ашиглан хоёр тоог ялгана."
+        code: "const x = Math.floor(Math.random() * 21);\nconst y = Math.floor(Math.random() * 21);\ndocument.querySelector(\"h2\").textContent = x + \", \" + y;\nlet baga = x;\nlet ih = y;\nif (y < x) {\n  baga = y;\n  ih = x;\n}\nconst h1 = document.querySelector(\"h1\");\nh1.innerHTML = '<span style=\"color:red\">' + baga + '</span> | <span style=\"color:green\">' + ih + '</span>';",
+        hint: "`if` нөхцөл ашиглан хоёр тоог ялгаж болно."
       },
       {
         ticket: 7,
@@ -700,10 +431,7 @@ h1.innerHTML = '<span style="color:red">' + baga + '</span> | <span style="color
         questionLabel: "Асуулт 2",
         front: "Билет №7, Асуулт 2: `shift`, `slice`, `push` массивын аргууд",
         back: "`shift` эхнээс хасна, `push` төгсгөлд нэмнэ, `slice` хэсэгчлэн хуулж авна.",
-        code: `const arr = ["a", "b", "c", "d"];
-arr.shift();          // ["b", "c", "d"]
-arr.push("e");        // ["b", "c", "d", "e"]
-const sub = arr.slice(0, 2); // ["b", "c"]`,
+        code: "const arr = [\"a\", \"b\", \"c\", \"d\"];\narr.shift();\narr.push(\"e\");\nconst sub = arr.slice(0, 2);\nconsole.log(sub);",
         hint: "Өмнөх билетүүдэд үзсэн массивын үндсэн аргууд."
       },
       {
@@ -712,9 +440,7 @@ const sub = arr.slice(0, 2); // ["b", "c"]`,
         questionLabel: "Асуулт 3",
         front: "Билет №7, Асуулт 3: HTML `<input>`-ээс утга авч үржвэр гаргах",
         back: "Оролтын утгуудыг тоонд шилжүүлж хооронд нь үржүүлэн үржвэрийг дэлгэцэд хэвлэнэ.",
-        code: `const vals = document.getElementById("tooInput").value.split(",");
-const urjver = vals.reduce((p, v) => p * Number(v.trim()), 1);
-document.getElementById("hariu").textContent = urjver;`,
+        code: "const vals = document.getElementById(\"tooInput\").value.split(\",\");\nlet urjver = 1;\nfor (let i = 0; i < vals.length; i++) {\n  urjver = urjver * Number(vals[i].trim());\n}\ndocument.getElementById(\"hariu\").textContent = urjver;",
         hint: "Билет №6-ийн 3-р асуулттай ижил."
       },
       {
@@ -723,30 +449,16 @@ document.getElementById("hariu").textContent = urjver;`,
         questionLabel: "Асуулт 4",
         front: "Билет №7, Асуулт 4: `while` давталтаар 300–800 хоорондох тэгш тоог олох",
         back: "Тоолуурыг `300`-аас эхлүүлж `<= 800` байх үед `too % 2 === 0` нөхцөлөөр тэгш тоонуудыг ялгаж авна.",
-        code: `let too = 300;
-const tegsh = [];
-while (too <= 800) {
-  if (too % 2 === 0) {
-    tegsh.push(too);
-  }
-  too++;
-}
-console.log(tegsh);`,
+        code: "let too = 300;\nconst tegsh = [];\nwhile (too <= 800) {\n  if (too % 2 === 0) {\n    tegsh.push(too);\n  }\n  too++;\n}\nconsole.log(tegsh);",
         hint: "2-т хуваахад үлдэгдэл нь `0` байвал тэгш тоо (`too % 2 === 0`)."
       },
-
-      // Билет №10
       {
         ticket: 10,
         questionGroup: 1,
         questionLabel: "Асуулт 1 ба 2",
         front: "Билет №10, Асуулт 1 ба 2: 10 санамсаргүй тооны их/бага ба `reduce`, `splice`, `push`",
         back: "100 хүртэлх 10 тооны хамгийн их/багыг `<h1>`-д хэвлэж, `push` (нэмэх), `splice` (устгах/нэмэх), `reduce` (хураах) аргуудыг ажиллуулна.",
-        code: `const arr = Array.from({ length: 10 }, () => Math.floor(Math.random() * 101));
-document.querySelector("h1").textContent = "Их: " + Math.max(...arr) + ", Бага: " + Math.min(...arr);
-arr.push(50);
-arr.splice(1, 1);
-const sum = arr.reduce((a, b) => a + b, 0);`,
+        code: "const arr = [];\nfor (let i = 0; i < 10; i++) {\n  arr.push(Math.floor(Math.random() * 101));\n}\nlet ih = arr[0];\nlet baga = arr[0];\nfor (let i = 1; i < arr.length; i++) {\n  if (arr[i] > ih) {\n    ih = arr[i];\n  }\n  if (arr[i] < baga) {\n    baga = arr[i];\n  }\n}\ndocument.querySelector(\"h1\").textContent = \"Их: \" + ih + \", Бага: \" + baga;\narr.push(50);\narr.splice(1, 1);\nlet sum = 0;\nfor (let i = 0; i < arr.length; i++) {\n  sum = sum + arr[i];\n}",
         hint: "`splice` нь массивын дунд хэсгээс элемент хасах эсвэл нэмэхэд тохиромжтой."
       },
       {
@@ -755,10 +467,7 @@ const sum = arr.reduce((a, b) => a + b, 0);`,
         questionLabel: "Асуулт 3",
         front: "Билет №10, Асуулт 3: 100x100 улаан `<div>`-ийн өнгийг товч дарахад шар болгох",
         back: "Товчны `onclick` үйлдлээр `div.style.backgroundColor = \"yellow\"` болгож өөрчилнө.",
-        code: `// <div id="d" style="width:100px;height:100px;background:red;"></div>
-document.getElementById("sharBtn").onclick = function () {
-  document.getElementById("d").style.backgroundColor = "yellow";
-};`,
+        code: "function sharBolgoh() {\n  document.getElementById(\"d\").style.backgroundColor = \"yellow\";\n}",
         hint: "Билет №2-ын 3-р асуулттай яг адил, зөвхөн өнгө нь `\"yellow\"`."
       },
       {
@@ -767,29 +476,16 @@ document.getElementById("sharBtn").onclick = function () {
         questionLabel: "Асуулт 4",
         front: "Билет №10, Асуулт 4: Энгийн `for` давталтаар оруулсан утгаас 'а' үсгийг хасах",
         back: "`for (let i = 0; i < ug.length; i++)` давталтаар `'а'` биш үсгүүдийг шинэ мөрт залгаж авна.",
-        code: `const ug = document.getElementById("ugInput").value;
-let shine = "";
-for (let i = 0; i < ug.length; i++) {
-  if (ug[i] !== "а") {
-    shine += ug[i];
-  }
-}
-document.getElementById("hariu").textContent = shine;`,
+        code: "const ug = document.getElementById(\"ugInput\").value;\nlet shine = \"\";\nfor (let i = 0; i < ug.length; i++) {\n  if (ug[i] !== \"а\") {\n    shine = shine + ug[i];\n  }\n}\ndocument.getElementById(\"hariu\").textContent = shine;",
         hint: "`ug[i] !== \"а\"` нөхцөл ашиглана."
       },
-
-      // Билет №11
       {
         ticket: 11,
         questionGroup: 1,
         questionLabel: "Асуулт 1 ба 2",
         front: "Билет №11, Асуулт 1 ба 2: 10 тооны их/бага ба `lastIndexOf`, `splice`, `push`",
         back: "10 санамсаргүй тооны их/багыг `<h1>`-д гаргаж, `lastIndexOf`, `splice`, `push` аргуудын жишээг ажиллуулна.",
-        code: `const arr = [10, 20, 30, 20, 5, 80, 12, 44, 9, 60];
-document.querySelector("h1").textContent = "Их: " + Math.max(...arr) + ", Бага: " + Math.min(...arr);
-arr.push(20);
-const suulIdx = arr.lastIndexOf(20);
-arr.splice(suulIdx, 1);`,
+        code: "const arr = [10, 20, 30, 20, 5, 80, 12, 44, 9, 60];\nlet ih = arr[0];\nlet baga = arr[0];\nfor (let i = 1; i < arr.length; i++) {\n  if (arr[i] > ih) {\n    ih = arr[i];\n  }\n  if (arr[i] < baga) {\n    baga = arr[i];\n  }\n}\ndocument.querySelector(\"h1\").textContent = \"Их: \" + ih + \", Бага: \" + baga;\narr.push(20);\nconst suulIdx = arr.lastIndexOf(20);\narr.splice(suulIdx, 1);",
         hint: "`lastIndexOf` сүүлийн индекс, `splice` өөрчлөлт, `push` төгсгөлд нэмнэ."
       },
       {
@@ -798,12 +494,7 @@ arr.splice(suulIdx, 1);`,
         questionLabel: "Асуулт 3",
         front: "Билет №11, Асуулт 3: Input дээрх утгаас үсэг тоолж `<div>`-ийн `beforeend` хэсэгт хэвлэх",
         back: "Оруулсан текст доторх тоолох үсгийн тоог олоод `div.insertAdjacentHTML(\"beforeend\", ...)` ашиглан дотор төгсгөлд нэмнэ.",
-        code: `const text = document.getElementById("txt").value;
-let too = 0;
-for (let ch of text) {
-  if (ch === "а") too++;
-}
-document.getElementById("box").insertAdjacentHTML("beforeend", "<p>'а' үсгийн тоо: " + too + "</p>");`,
+        code: "const text = document.getElementById(\"txt\").value;\nlet too = 0;\nfor (let ch of text) {\n  if (ch === \"а\") {\n    too++;\n  }\n}\ndocument.getElementById(\"box\").insertAdjacentHTML(\"beforeend\", \"<p>'а' үсгийн тоо: \" + too + \"</p>\");",
         hint: "`beforeend` нь элементийн дотор талын төгсгөлд нэмдэг байрлал."
       },
       {
@@ -812,27 +503,17 @@ document.getElementById("box").insertAdjacentHTML("beforeend", "<p>'а' үсги
         questionLabel: "Асуулт 4",
         front: "Билет №11, Асуулт 4: Энгийн `for` давталтаар оруулсан утгаас 'а' үсгийг хасах",
         back: "Энгийн `for` давталтаар үсэг бүрээр шалгаж `'а'` таарвал алгасаж бусдыг нь хэвлэнэ.",
-        code: `const ug = "монголаа";
-let hariu = "";
-for (let i = 0; i < ug.length; i++) {
-  if (ug[i] === "а") continue;
-  hariu += ug[i];
-}
-console.log(hariu); // "монгол"`,
+        code: "const ug = \"монголаа\";\nlet hariu = \"\";\nfor (let i = 0; i < ug.length; i++) {\n  if (ug[i] === \"а\") {\n    continue;\n  }\n  hariu = hariu + ug[i];\n}\nconsole.log(hariu);",
         hint: "Билет №10-ын 4-р асуулттай ижил."
       },
-
-      // Билет №12
       {
         ticket: 12,
         questionGroup: 1,
         questionLabel: "Асуулт 1",
-        front: "Билет №12, Асуулт 1: `numbers` массивын нийлбэрийг суман функцээр олох",
-        back: "`const niilber = (arr) => arr.reduce((a, b) => a + b, 0);` суман функцээр `[65, 44, 12, 4, 15, 25, 36, 58]` массивын нийлбэрийг олно.",
-        code: `const numbers = [65, 44, 12, 4, 15, 25, 36, 58];
-const niilber = (arr) => arr.reduce((sum, too) => sum + too, 0);
-console.log("Нийлбэр:", niilber(numbers));`,
-        hint: "Суман функц нь `=>` тэмдэг ашиглан товч бичигддэг."
+        front: "Билет №12, Асуулт 1: `numbers` массивын нийлбэрийг функцээр олох",
+        back: "Функц ашиглан `[65, 44, 12, 4, 15, 25, 36, 58]` массивын элементүүдийн нийлбэрийг олно.",
+        code: "const numbers = [65, 44, 12, 4, 15, 25, 36, 58];\nfunction niilber(arr) {\n  let sum = 0;\n  for (let i = 0; i < arr.length; i++) {\n    sum = sum + arr[i];\n  }\n  return sum;\n}\nconsole.log(\"Нийлбэр:\", niilber(numbers));",
+        hint: "Элемент бүрийг хуримтлуулан нэмж нийлбэрийг буцаана."
       },
       {
         ticket: 12,
@@ -840,10 +521,7 @@ console.log("Нийлбэр:", niilber(numbers));`,
         questionLabel: "Асуулт 2",
         front: "Билет №12, Асуулт 2: `lastIndexOf`, `splice`, `push` аргууд",
         back: "Массив дээр `push`-ээр нэмж, `lastIndexOf`-оор сүүлийн байрлалыг олж, `splice`-аар элемент хасна.",
-        code: `const nums = [1, 2, 3, 2];
-nums.push(2);
-const idx = nums.lastIndexOf(2); // 4
-nums.splice(idx, 1);            // сүүлийн 2-ыг хасна`,
+        code: "const nums = [1, 2, 3, 2];\nnums.push(2);\nconst idx = nums.lastIndexOf(2);\nnums.splice(idx, 1);\nconsole.log(nums);",
         hint: "Билет №11-ийн 2-р асуулттай ижил."
       },
       {
@@ -851,42 +529,27 @@ nums.splice(idx, 1);            // сүүлийн 2-ыг хасна`,
         questionGroup: 3,
         questionLabel: "Асуулт 3",
         front: "Билет №12, Асуулт 3: `<div>` доторх `<h1>` Hello World — товч дарахад цэнхэр ба ногоон өнгө",
-        back: "Гарны товч дарах үйлдэл (`onkeydown` / `keydown`) дээр заасан үсэг дарахад `h1.style.color` нь цэнхэр эсвэл ногоон болно.",
-        code: `// <div><h1 id="hello">Hello World</h1></div>
-document.addEventListener("keydown", function (e) {
-  const h1 = document.getElementById("hello");
-  if (e.key === "b") h1.style.color = "blue";
-  if (e.key === "g") h1.style.color = "green";
-});`,
-        hint: "`event.key` ашиглан аль товч дарагдсаныг шалгана."
+        back: "Гарны товч дарах үйлдэл (`keydown`) дээр заасан үсэг дарахад `h1.style.color` нь цэнхэр эсвэл ногоон болно.",
+        code: "function unguSolih(e) {\n  const h1 = document.getElementById(\"hello\");\n  if (e.key === \"b\") {\n    h1.style.color = \"blue\";\n  }\n  if (e.key === \"g\") {\n    h1.style.color = \"green\";\n  }\n}\ndocument.addEventListener(\"keydown\", unguSolih);",
+        hint: "`e.key` ашиглан аль товч дарагдсаныг шалгана."
       },
       {
         ticket: 12,
         questionGroup: 4,
         questionLabel: "Асуулт 4",
         front: "Билет №12, Асуулт 4: `for...in` давталтаар оруулсан утгаас 'а' үсгийг өөр тэмдэгтээр солих",
-        back: "`for...in` давталтаар индекс бүрээр гүйж `'а'` үсэг таарвал шинэ тэмдэгтээр (жишээ нь `@`) сольж хэвлэнэ.",
-        code: `const ug = document.getElementById("ugInput").value;
-let solison = "";
-for (let i in ug) {
-  solison += (ug[i] === "а") ? "*" : ug[i];
-}
-document.getElementById("hariu").textContent = solison;`,
+        back: "`for...in` давталтаар индекс бүрээр гүйж `'а'` үсэг таарвал шинэ тэмдэгтээр (жишээ нь `*`) сольж хэвлэнэ.",
+        code: "const ug = document.getElementById(\"ugInput\").value;\nlet solison = \"\";\nfor (let i in ug) {\n  if (ug[i] === \"а\") {\n    solison = solison + \"*\";\n  } else {\n    solison = solison + ug[i];\n  }\n}\ndocument.getElementById(\"hariu\").textContent = solison;",
         hint: "Билет №1-ийн 4-р асуулттай ижил зарчим."
       },
-
-      // Билет №13
       {
         ticket: 13,
         questionGroup: 1,
         questionLabel: "Асуулт 1",
         front: "Билет №13, Асуулт 1: `numbers` массивыг `<h1>`-д, 10-аар үржүүлж `<h2>`-д хэвлэх",
-        back: "Анхны массивыг `<h1>`-д гаргаж, суман функц ба `.map(x => x * 10)` ашиглан 10-аар үржүүлсэн утгуудыг `<h2>`-д хэвлэнэ.",
-        code: `const numbers = [65, 44, 12, 4];
-const urjuuleh = (arr) => arr.map(x => x * 10);
-document.querySelector("h1").textContent = numbers.join(", ");
-document.querySelector("h2").textContent = urjuuleh(numbers).join(", ");`,
-        hint: "`.map()` нь элемент бүрийг хувиргаж шинэ массив үүсгэнэ."
+        back: "Анхны массивыг `<h1>`-д гаргаж, давталтаар элемент бүрийг 10-аар үржүүлсэн утгуудыг `<h2>`-д хэвлэнэ.",
+        code: "const numbers = [65, 44, 12, 4];\nfunction urjuuleh(arr) {\n  const shine = [];\n  for (let i = 0; i < arr.length; i++) {\n    shine.push(arr[i] * 10);\n  }\n  return shine;\n}\ndocument.querySelector(\"h1\").textContent = numbers.join(\", \");\ndocument.querySelector(\"h2\").textContent = urjuuleh(numbers).join(\", \");",
+        hint: "Элемент бүрийг 10-аар үржүүлж шинэ массив үүсгэнэ."
       },
       {
         ticket: 13,
@@ -894,10 +557,7 @@ document.querySelector("h2").textContent = urjuuleh(numbers).join(", ");`,
         questionLabel: "Асуулт 2",
         front: "Билет №13, Асуулт 2: `shift`, `slice`, `pop` массивын аргууд",
         back: "`shift` эхнээс хасна, `pop` төгсгөлөөс хасна, `slice` заасан муж дахь элементүүдийг хуулж авна.",
-        code: `const arr = [10, 20, 30, 40, 50];
-arr.shift();          // [20, 30, 40, 50]
-arr.pop();            // [20, 30, 40]
-const heseg = arr.slice(0, 2); // [20, 30]`,
+        code: "const arr = [10, 20, 30, 40, 50];\narr.shift();\narr.pop();\nconst heseg = arr.slice(0, 2);\nconsole.log(heseg);",
         hint: "Билет №7-ийн 2-р асуулттай ижил."
       },
       {
@@ -906,17 +566,7 @@ const heseg = arr.slice(0, 2); // [20, 30]`,
         questionLabel: "Асуулт 3",
         front: "Билет №13, Асуулт 3: Input дээр Enter дарахад `<h2>` тагаар `<div>`-ийн 4 талд хэвлэх",
         back: "Enter дарахад `insertAdjacentHTML` ашиглан `beforebegin`, `afterbegin`, `beforeend`, `afterend` байрлалуудад `<h2>` тагтай утга нэмнэ.",
-        code: `const input = document.getElementById("inp");
-const div = document.getElementById("sav");
-input.addEventListener("keydown", function (e) {
-  if (e.key === "Enter") {
-    const t = "<h2>" + input.value + "</h2>";
-    div.insertAdjacentHTML("beforebegin", t);
-    div.insertAdjacentHTML("afterbegin", t);
-    div.insertAdjacentHTML("beforeend", t);
-    div.insertAdjacentHTML("afterend", t);
-  }
-});`,
+        code: "const input = document.getElementById(\"inp\");\nconst div = document.getElementById(\"sav\");\nfunction enterDarah(e) {\n  if (e.key === \"Enter\") {\n    const t = \"<h2>\" + input.value + \"</h2>\";\n    div.insertAdjacentHTML(\"beforebegin\", t);\n    div.insertAdjacentHTML(\"afterbegin\", t);\n    div.insertAdjacentHTML(\"beforeend\", t);\n    div.insertAdjacentHTML(\"afterend\", t);\n  }\n}\ninput.addEventListener(\"keydown\", enterDarah);",
         hint: "Элементийн гадна ба дотор талд `<h2>` нэмнэ."
       },
       {
@@ -925,27 +575,16 @@ input.addEventListener("keydown", function (e) {
         questionLabel: "Асуулт 4",
         front: "Билет №13, Асуулт 4: `for...in` давталтаар оруулсан утгаас 'а' үсгийг солих",
         back: "`for...in` давталтаар тэмдэгт мөрийн индекс бүрээр давтаж `'а'` үсгийг заасан тэмдэгтээр орлуулан хэвлэнэ.",
-        code: `const ug = document.getElementById("ugInput").value;
-let hariu = "";
-for (let idx in ug) {
-  hariu += (ug[idx] === "а") ? "о" : ug[idx];
-}
-document.getElementById("hariu").textContent = hariu;`,
+        code: "const ug = document.getElementById(\"ugInput\").value;\nlet hariu = \"\";\nfor (let idx in ug) {\n  if (ug[idx] === \"а\") {\n    hariu = hariu + \"о\";\n  } else {\n    hariu = hariu + ug[idx];\n  }\n}\ndocument.getElementById(\"hariu\").textContent = hariu;",
         hint: "Билет №12-ын 4-р асуулттай ижил."
       },
-
-      // Билет №14
       {
         ticket: 14,
         questionGroup: 1,
         questionLabel: "Асуулт 1 ба 2",
         front: "Билет №14, Асуулт 1 ба 2: 100 хүртэлх 10 санамсаргүй тооны их/бага ба `unshift`, `splice`, `push`",
         back: "10 тооны хамгийн их/багыг `<h1>`-д харуулж, `unshift` (эхэнд нэмэх), `splice` (өөрчлөх), `push` (төгсгөлд нэмэх) аргуудыг ажиллуулна.",
-        code: `const arr = Array.from({ length: 10 }, () => Math.floor(Math.random() * 101));
-document.querySelector("h1").textContent = "Их: " + Math.max(...arr) + ", Бага: " + Math.min(...arr);
-arr.unshift(77);
-arr.push(88);
-arr.splice(2, 1, 99);`,
+        code: "const arr = [];\nfor (let i = 0; i < 10; i++) {\n  arr.push(Math.floor(Math.random() * 101));\n}\nlet ih = arr[0];\nlet baga = arr[0];\nfor (let i = 1; i < arr.length; i++) {\n  if (arr[i] > ih) {\n    ih = arr[i];\n  }\n  if (arr[i] < baga) {\n    baga = arr[i];\n  }\n}\ndocument.querySelector(\"h1\").textContent = \"Их: \" + ih + \", Бага: \" + baga;\narr.unshift(77);\narr.push(88);\narr.splice(2, 1, 99);",
         hint: "`unshift` нь эхэнд, `push` нь төгсгөлд элемент нэмдэг."
       },
       {
@@ -954,14 +593,7 @@ arr.splice(2, 1, 99);`,
         questionLabel: "Асуулт 3",
         front: "Билет №14, Асуулт 3: 100x100 улаан `<div>` — Товч 1 ногоон өнгө, Товч 2 150x150 хэмжээ",
         back: "Товч 1 дарахад `style.backgroundColor = \"green\"` болж, Товч 2 дарахад `style.width = \"150px\"` ба `style.height = \"150px\"` болно.",
-        code: `const box = document.getElementById("box");
-document.getElementById("btn1").onclick = () => {
-  box.style.backgroundColor = "green";
-};
-document.getElementById("btn2").onclick = () => {
-  box.style.width = "150px";
-  box.style.height = "150px";
-};`,
+        code: "const box = document.getElementById(\"box\");\ndocument.getElementById(\"btn1\").onclick = function () {\n  box.style.backgroundColor = \"green\";\n};\ndocument.getElementById(\"btn2\").onclick = function () {\n  box.style.width = \"150px\";\n  box.style.height = \"150px\";\n};",
         hint: "Нэг товч өнгийг, нөгөө товч өргөн/өндрийг өөрчилнө."
       },
       {
@@ -970,27 +602,16 @@ document.getElementById("btn2").onclick = () => {
         questionLabel: "Асуулт 4",
         front: "Билет №14, Асуулт 4: `for...of` давталтаар оруулсан утгаас 'а' үсэг хэд байгааг тоолох",
         back: "`for (let ch of ug)` давталтаар үсэг бүрийг шалгаж `'а'` таарах бүрд тоолуурыг `1`-ээр нэмэгдүүлнэ.",
-        code: `const ug = document.getElementById("ugInput").value;
-let tooluur = 0;
-for (let ch of ug) {
-  if (ch === "а") {
-    tooluur++;
-  }
-}
-document.getElementById("hariu").textContent = "'а' үсгийн тоо: " + tooluur;`,
+        code: "const ug = document.getElementById(\"ugInput\").value;\nlet tooluur = 0;\nfor (let ch of ug) {\n  if (ch === \"а\") {\n    tooluur++;\n  }\n}\ndocument.getElementById(\"hariu\").textContent = \"'а' үсгийн тоо: \" + tooluur;",
         hint: "Тоолох хувьсагчийг `0`-ээс эхлүүлж таарах бүрд `++` хийнэ."
       },
-
-      // Билет №15
       {
         ticket: 15,
         questionGroup: 1,
         questionLabel: "Асуулт 1",
         front: "Билет №15, Асуулт 1: 80 хүртэлх 20 санамсаргүй тооны их/бага нь `<h1>`-д (10 тоо тагт)",
         back: "`Math.floor(Math.random() * 81)` ашиглан 20 ширхэг тоо үүсгэж, эхний 10-ыг тагт хэвлэн, хамгийн их ба багыг `<h1>`-д харуулна.",
-        code: `const arr20 = Array.from({ length: 20 }, () => Math.floor(Math.random() * 81));
-document.querySelector("p").textContent = arr20.slice(0, 10).join(", ");
-document.querySelector("h1").textContent = "Их: " + Math.max(...arr20) + ", Бага: " + Math.min(...arr20);`,
+        code: "const arr20 = [];\nfor (let i = 0; i < 20; i++) {\n  arr20.push(Math.floor(Math.random() * 81));\n}\nlet ih = arr20[0];\nlet baga = arr20[0];\nfor (let i = 1; i < arr20.length; i++) {\n  if (arr20[i] > ih) {\n    ih = arr20[i];\n  }\n  if (arr20[i] < baga) {\n    baga = arr20[i];\n  }\n}\ndocument.querySelector(\"p\").textContent = arr20.slice(0, 10).join(\", \");\ndocument.querySelector(\"h1\").textContent = \"Их: \" + ih + \", Бага: \" + baga;",
         hint: "0-ээс 80 хүртэлх бүхэл тоо авахад `81`-ээр үржүүлнэ."
       },
       {
@@ -999,10 +620,7 @@ document.querySelector("h1").textContent = "Их: " + Math.max(...arr20) + ", Б
         questionLabel: "Асуулт 2",
         front: "Билет №15, Асуулт 2: Саруудын массиваас Aug, Sep, Oct, Nov-ийг `slice` ба `splice`-ээр гаргах",
         back: "`slice(7, 11)` болон `splice(7, 4)` ашиглан 8-р сараас 11-р сар хүртэлх 4 сарыг ялгаж хэвлэнэ.",
-        code: `const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const sliceSar = months.slice(7, 11);
-const spliceSar = [...months].splice(7, 4);
-console.log(sliceSar, spliceSar);`,
+        code: "const months = [\"Jan\",\"Feb\",\"Mar\",\"Apr\",\"May\",\"Jun\",\"Jul\",\"Aug\",\"Sep\",\"Oct\",\"Nov\",\"Dec\"];\nconst sliceSar = months.slice(7, 11);\nconst huulbar = months.slice();\nconst spliceSar = huulbar.splice(7, 4);\nconsole.log(sliceSar, spliceSar);",
         hint: "`\"Aug\"` нь 7-р индекст байрладаг."
       },
       {
@@ -1011,14 +629,7 @@ console.log(sliceSar, spliceSar);`,
         questionLabel: "Асуулт 3",
         front: "Билет №15, Асуулт 3: 100x100 `<div>` — Товч 1 улаан өнгө, Товч 2 150x150 хэмжээ",
         back: "Товч 1 дарвал `style.backgroundColor = \"red\"`, Товч 2 дарвал `style.width = \"150px\"` ба `style.height = \"150px\"` болно.",
-        code: `const box = document.getElementById("box");
-document.getElementById("btn1").onclick = () => {
-  box.style.backgroundColor = "red";
-};
-document.getElementById("btn2").onclick = () => {
-  box.style.width = "150px";
-  box.style.height = "150px";
-};`,
+        code: "const box = document.getElementById(\"box\");\ndocument.getElementById(\"btn1\").onclick = function () {\n  box.style.backgroundColor = \"red\";\n};\ndocument.getElementById(\"btn2\").onclick = function () {\n  box.style.width = \"150px\";\n  box.style.height = \"150px\";\n};",
         hint: "Билет №14-ийн 3-р асуулттай ижил хэмжээ өөрчлөх логиктой."
       },
       {
@@ -1026,72 +637,74 @@ document.getElementById("btn2").onclick = () => {
         questionGroup: 4,
         questionLabel: "Асуулт 4",
         front: "Билет №15, Асуулт 4: `for...of` давталтаар оруулсан утгаас заасан үсгийг хасаж хэвлэх",
-        back: "`for (let ch of ug)` давталтаар хасах үсэгтэй тэнцүү биш (`ch !== \"а\"`) үсгүүдийг шинэ мөрт залгаж хэвлэнэ.",
-        code: `const ug = document.getElementById("ugInput").value;
-const hasahUseg = document.getElementById("usegInput").value || "а";
-let hariu = "";
-for (let ch of ug) {
-  if (ch !== hasahUseg) {
-    hariu += ch;
-  }
-}
-document.getElementById("hariu").textContent = hariu;`,
+        back: "`for (let ch of ug)` давталтаар хасах үсэгтэй тэнцүү биш (`ch !== hasahUseg`) үсгүүдийг шинэ мөрт залгаж хэвлэнэ.",
+        code: "const ug = document.getElementById(\"ugInput\").value;\nconst hasahUseg = document.getElementById(\"usegInput\").value || \"а\";\nlet hariu = \"\";\nfor (let ch of ug) {\n  if (ch !== hasahUseg) {\n    hariu = hariu + ch;\n  }\n}\ndocument.getElementById(\"hariu\").textContent = hariu;",
         hint: "Билет №2-ын 4-р асуулттай ижил `for...of` шүүлтүүр."
       }
     ];
 
-    // Хэрэглээний төлөв хадгалах хувьсагчууд
-    let activeTicket = "ALL"; // "ALL" эсвэл билетийн дугаар (1..15)
-    let activeQuestionGroup = "ALL"; // "ALL" эсвэл 1, 2, 3, 4
-    let searchQuery = "";
-    let filteredCards = [...flashcards];
-    let currentIndex = 0;
-    let isFlipped = false;
-    let hintVisible = false;
+    var activeTicket = "ALL";
+    var activeQuestionGroup = "ALL";
+    var searchQuery = "";
+    var filteredCards = [];
+    var currentIndex = 0;
+    var isFlipped = false;
+    var hintVisible = false;
 
-    // Текст доторх `...` код хэсгүүдийг <code class="inline-code">...</code> болгон форматлах энгийн функц
+    var initIdx = 0;
+    while (initIdx < flashcards.length) {
+      filteredCards.push(flashcards[initIdx]);
+      initIdx++;
+    }
+
     function formatCodeText(rawText) {
-      let safeText = rawText
+      var safeText = String(rawText)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
 
-      let parts = safeText.split("`");
-      let result = "";
-      for (let i = 0; i < parts.length; i++) {
-        if (i % 2 === 1) {
-          result += '<code class="inline-code">' + parts[i] + "</code>";
+      var parts = safeText.split("`");
+      var result = "";
+      for (var idx = 0; idx < parts.length; idx++) {
+        if (idx % 2 === 1) {
+          result += '<code class="inline-code">' + parts[idx] + "</code>";
         } else {
-          result += parts[i];
+          result += parts[idx];
         }
       }
       return result;
     }
 
-    // Билетийн шүүлтүүрийн dropdown болон товчнуудыг үүсгэх
     function buildTicketFilters() {
-      const container = document.getElementById("ticketFilters");
-      const selectEl = document.getElementById("ticketSelect");
-      const ticketNumbers = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15];
+      var container = document.getElementById("ticketFilters");
+      var selectEl = document.getElementById("ticketSelect");
+      var ticketNumbers = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15];
 
-      let selectHtml = `<option value="ALL">Бүх билет (52 карт)</option>`;
-      let btnHtml = `<button type="button" data-ticket="ALL" onclick="selectTicket('ALL')" class="ticket-btn px-3 py-1.5 rounded-xl text-sm font-medium border transition">Бүгд (52)</button>`;
+      var selectHtml = '<option value="ALL">Бүх билет (' + flashcards.length + " карт)</option>";
+      var btnHtml = '<button type="button" data-ticket="ALL" onclick="selectTicket(\'ALL\')" class="filter-pill filter-pill-ticket">Бүгд (' + flashcards.length + ")</button>";
 
-      for (let i = 0; i < ticketNumbers.length; i++) {
-        let num = ticketNumbers[i];
-        selectHtml += `<option value="${num}">Билет №${num}</option>`;
-        btnHtml += `<button type="button" data-ticket="${num}" onclick="selectTicket(${num})" class="ticket-btn px-3 py-1.5 rounded-xl text-sm font-medium border transition">Билет №${num}</button>`;
+      for (var idx = 0; idx < ticketNumbers.length; idx++) {
+        var num = ticketNumbers[idx];
+        selectHtml += '<option value="' + num + '">Билет №' + num + "</option>";
+        btnHtml += '<button type="button" data-ticket="' + num + '" onclick="selectTicket(' + num + ')" class="filter-pill filter-pill-ticket">Билет №' + num + "</button>";
       }
 
-      selectEl.innerHTML = selectHtml;
-      container.innerHTML = btnHtml;
+      if (selectEl) {
+        selectEl.innerHTML = selectHtml;
+      }
+      if (container) {
+        container.innerHTML = btnHtml;
+      }
       updateFilterButtonStyles();
     }
 
-    // Асуултын шүүлтүүрийн товчнуудыг үүсгэх (Бүгд / Асуулт 1..4)
     function buildQuestionFilters() {
-      const container = document.getElementById("questionFilters");
-      const groups = [
+      var container = document.getElementById("questionFilters");
+      if (!container) {
+        return;
+      }
+
+      var groups = [
         { value: "ALL", label: "Бүгд" },
         { value: 1, label: "Асуулт 1" },
         { value: 2, label: "Асуулт 2" },
@@ -1099,65 +712,75 @@ document.getElementById("hariu").textContent = hariu;`,
         { value: 4, label: "Асуулт 4" }
       ];
 
-      let html = "";
-      for (let i = 0; i < groups.length; i++) {
-        let g = groups[i];
-        let isSelected = String(activeQuestionGroup) === String(g.value);
-        let cls = isSelected
-          ? "q-filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border bg-indigo-600 text-white border-indigo-600 transition"
-          : "q-filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-300 transition";
-        html += `<button type="button" onclick="selectQuestionGroup('${g.value}')" class="${cls}">${g.label}</button>`;
+      var html = "";
+      for (var idx = 0; idx < groups.length; idx++) {
+        var g = groups[idx];
+        var isSelected = String(activeQuestionGroup) === String(g.value);
+        var cls = isSelected
+          ? "filter-pill filter-pill-question is-active"
+          : "filter-pill filter-pill-question";
+        html += '<button type="button" onclick="selectQuestionGroup(\'' + g.value + '\')" class="' + cls + '">' + g.label + "</button>";
       }
       container.innerHTML = html;
     }
 
-    // Асуултын бүлэг сонгох функц
     function selectQuestionGroup(val) {
-      activeQuestionGroup = val === "ALL" ? "ALL" : Number(val);
+      if (val === "ALL") {
+        activeQuestionGroup = "ALL";
+      } else {
+        activeQuestionGroup = Number(val);
+      }
       buildQuestionFilters();
       applyFilters();
     }
 
-    // Идэвхтэй билетийн товч болон dropdown-ыг синхрончлох
     function updateFilterButtonStyles() {
-      const buttons = document.querySelectorAll(".ticket-btn");
-      const selectEl = document.getElementById("ticketSelect");
+      var buttons = document.querySelectorAll(".filter-pill-ticket");
+      var selectEl = document.getElementById("ticketSelect");
       if (selectEl) {
         selectEl.value = String(activeTicket);
       }
 
-      for (let i = 0; i < buttons.length; i++) {
-        let btn = buttons[i];
-        let btnTicket = btn.getAttribute("data-ticket");
-        let isSelected = String(activeTicket) === String(btnTicket);
+      for (var idx = 0; idx < buttons.length; idx++) {
+        var btn = buttons[idx];
+        var btnTicket = btn.getAttribute("data-ticket");
+        var isSelected = String(activeTicket) === String(btnTicket);
 
         if (isSelected) {
-          btn.className = "ticket-btn px-3 py-1.5 rounded-xl text-sm font-semibold border bg-blue-600 text-white border-blue-600 transition";
+          btn.className = "filter-pill filter-pill-ticket is-active";
         } else {
-          btn.className = "ticket-btn px-3 py-1.5 rounded-xl text-sm font-medium border bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-300 transition";
+          btn.className = "filter-pill filter-pill-ticket";
         }
       }
     }
 
-    // Билет сонгох функц
     function selectTicket(ticketValue) {
-      activeTicket = ticketValue === "ALL" ? "ALL" : Number(ticketValue);
+      if (ticketValue === "ALL") {
+        activeTicket = "ALL";
+      } else {
+        activeTicket = Number(ticketValue);
+      }
       updateFilterButtonStyles();
       applyFilters();
     }
 
-    // Шүүлтүүр ба хайлтыг хэрэгжүүлэх функц
     function applyFilters() {
-      let queryLower = searchQuery.trim().toLowerCase();
-      let tempList = [];
+      var queryLower = searchQuery.trim().toLowerCase();
+      var tempList = [];
 
-      for (let i = 0; i < flashcards.length; i++) {
-        let card = flashcards[i];
-        let ticketMatches = (activeTicket === "ALL") || (card.ticket === Number(activeTicket));
-        let questionMatches = (activeQuestionGroup === "ALL") || (card.questionGroup === Number(activeQuestionGroup));
+      for (var idx = 0; idx < flashcards.length; idx++) {
+        var card = flashcards[idx];
+        var ticketMatches = (activeTicket === "ALL") || (card.ticket === Number(activeTicket));
+        var questionMatches = (activeQuestionGroup === "ALL") || (card.questionGroup === Number(activeQuestionGroup));
 
-        let combinedText = (card.front + " " + card.back + " " + card.code + " " + card.hint + " " + card.questionLabel).toLowerCase();
-        let searchMatches = (queryLower === "") || (combinedText.indexOf(queryLower) !== -1);
+        var combinedText = (
+          card.front + " " +
+          card.back + " " +
+          card.code + " " +
+          card.hint + " " +
+          card.questionLabel
+        ).toLowerCase();
+        var searchMatches = (queryLower === "") || (combinedText.indexOf(queryLower) !== -1);
 
         if (ticketMatches && questionMatches && searchMatches) {
           tempList.push(card);
@@ -1170,103 +793,168 @@ document.getElementById("hariu").textContent = hariu;`,
       renderCurrentCard();
     }
 
-    // Картын эргэлт болон санамжийн төлөвийг анхны байдалд оруулах
     function resetCardViewState() {
       isFlipped = false;
       hintVisible = false;
-      document.getElementById("flashcardBox").classList.remove("is-flipped");
-      document.getElementById("hintBox").classList.add("hidden");
-      document.getElementById("hintBtn").textContent = "Санамж харах";
-      const copyBtn = document.getElementById("copyCodeBtn");
-      if (copyBtn) copyBtn.textContent = "Код хуулах";
+      var box = document.getElementById("flashcardBox");
+      var hintBox = document.getElementById("hintBox");
+      var hintBtn = document.getElementById("hintBtn");
+      var copyBtn = document.getElementById("copyCodeBtn");
+
+      if (box) {
+        box.classList.remove("is-flipped");
+      }
+      if (hintBox) {
+        hintBox.classList.add("is-hidden");
+      }
+      if (hintBtn) {
+        hintBtn.textContent = "Санамж харах";
+      }
+      if (copyBtn) {
+        copyBtn.textContent = "Код хуулах";
+      }
     }
 
-    // Одоогийн картыг дэлгэцэд харуулах
     function renderCurrentCard() {
-      const cardArea = document.getElementById("cardArea");
-      const emptyState = document.getElementById("emptyState");
-      const progressBadge = document.getElementById("progressBadge");
+      var cardArea = document.getElementById("cardArea");
+      var emptyState = document.getElementById("emptyState");
+      var progressBadge = document.getElementById("progressBadge");
 
       if (filteredCards.length === 0) {
-        cardArea.classList.add("hidden");
-        emptyState.classList.remove("hidden");
-        progressBadge.textContent = "Карт 0 / 0";
+        if (cardArea) {
+          cardArea.classList.add("is-hidden");
+        }
+        if (emptyState) {
+          emptyState.classList.remove("is-hidden");
+        }
+        if (progressBadge) {
+          progressBadge.textContent = "Карт 0 / 0";
+        }
         return;
       }
 
-      cardArea.classList.remove("hidden");
-      emptyState.classList.add("hidden");
-
-      let card = filteredCards[currentIndex];
-      progressBadge.textContent = "Карт " + (currentIndex + 1) + " / " + filteredCards.length;
-      document.getElementById("cardMeta").textContent = "Билет №" + card.ticket + " • " + card.questionLabel;
-      document.getElementById("cardFrontText").innerHTML = formatCodeText(card.front);
-      document.getElementById("cardBackText").innerHTML = formatCodeText(card.back);
-      document.getElementById("cardCodeBlock").textContent = card.code;
-
-      let hintBox = document.getElementById("hintBox");
-      if (card.hint && card.hint.trim() !== "") {
-        hintBox.innerHTML = "<strong>Санамж:</strong> " + formatCodeText(card.hint);
-      } else {
-        hintBox.textContent = "Энэ асуултад нэмэлт санамж оруулаагүй байна.";
+      if (cardArea) {
+        cardArea.classList.remove("is-hidden");
+      }
+      if (emptyState) {
+        emptyState.classList.add("is-hidden");
       }
 
-      document.getElementById("prevBtn").disabled = (currentIndex === 0);
-      document.getElementById("nextBtn").disabled = (currentIndex === filteredCards.length - 1);
+      var card = filteredCards[currentIndex];
+      if (progressBadge) {
+        progressBadge.textContent = "Карт " + (currentIndex + 1) + " / " + filteredCards.length;
+      }
+
+      var cardMeta = document.getElementById("cardMeta");
+      var cardFrontText = document.getElementById("cardFrontText");
+      var cardBackText = document.getElementById("cardBackText");
+      var cardCodeBlock = document.getElementById("cardCodeBlock");
+      var hintBox = document.getElementById("hintBox");
+
+      if (cardMeta) {
+        cardMeta.textContent = "Билет №" + card.ticket + " • " + card.questionLabel;
+      }
+      if (cardFrontText) {
+        cardFrontText.innerHTML = formatCodeText(card.front);
+      }
+      if (cardBackText) {
+        cardBackText.innerHTML = formatCodeText(card.back);
+      }
+      if (cardCodeBlock) {
+        cardCodeBlock.textContent = card.code;
+      }
+      if (hintBox) {
+        if (card.hint && card.hint.trim() !== "") {
+          hintBox.innerHTML = "<strong>Санамж:</strong> " + formatCodeText(card.hint);
+        } else {
+          hintBox.textContent = "Энэ асуултад нэмэлт санамж оруулаагүй байна.";
+        }
+      }
+
+      var prevBtn = document.getElementById("prevBtn");
+      var nextBtn = document.getElementById("nextBtn");
+      if (prevBtn) {
+        prevBtn.disabled = (currentIndex === 0);
+      }
+      if (nextBtn) {
+        nextBtn.disabled = (currentIndex === filteredCards.length - 1);
+      }
     }
 
-    // Картын ар тал дахь жишээ кодыг хуулах функц
+    function stopCardFlip(event) {
+      if (event && event.stopPropagation) {
+        event.stopPropagation();
+      }
+    }
+
     function copyExampleCode(event) {
-      if (event) event.stopPropagation();
-      if (filteredCards.length === 0) return;
+      stopCardFlip(event);
+      if (filteredCards.length === 0) {
+        return;
+      }
 
-      const codeText = filteredCards[currentIndex].code;
-      const copyBtn = document.getElementById("copyCodeBtn");
+      var codeText = filteredCards[currentIndex].code;
+      var copyBtn = document.getElementById("copyCodeBtn");
 
-      const tempTextarea = document.createElement("textarea");
+      var tempTextarea = document.createElement("textarea");
       tempTextarea.value = codeText;
       document.body.appendChild(tempTextarea);
       tempTextarea.select();
+
       try {
         document.execCommand("copy");
-        copyBtn.textContent = "Хуулагдлаа!";
+        if (copyBtn) {
+          copyBtn.textContent = "Хуулагдлаа!";
+        }
       } catch (err) {
-        copyBtn.textContent = "Хуулах боломжгүй";
+        if (copyBtn) {
+          copyBtn.textContent = "Хуулах боломжгүй";
+        }
       }
+
       document.body.removeChild(tempTextarea);
 
-      setTimeout(() => {
-        if (copyBtn) copyBtn.textContent = "Код хуулах";
+      setTimeout(function () {
+        if (copyBtn) {
+          copyBtn.textContent = "Код хуулах";
+        }
       }, 1500);
     }
 
-    // Карт эргүүлэх функц
     function flipCard() {
       isFlipped = !isFlipped;
-      let box = document.getElementById("flashcardBox");
-      if (isFlipped) {
-        box.classList.add("is-flipped");
-      } else {
-        box.classList.remove("is-flipped");
+      var box = document.getElementById("flashcardBox");
+      if (box) {
+        if (isFlipped) {
+          box.classList.add("is-flipped");
+        } else {
+          box.classList.remove("is-flipped");
+        }
       }
     }
 
-    // Санамж нээх / хаах функц
     function toggleHint() {
       hintVisible = !hintVisible;
-      let hintBox = document.getElementById("hintBox");
-      let hintBtn = document.getElementById("hintBtn");
+      var hintBox = document.getElementById("hintBox");
+      var hintBtn = document.getElementById("hintBtn");
 
       if (hintVisible) {
-        hintBox.classList.remove("hidden");
-        hintBtn.textContent = "Санамж нуух";
+        if (hintBox) {
+          hintBox.classList.remove("is-hidden");
+        }
+        if (hintBtn) {
+          hintBtn.textContent = "Санамж нуух";
+        }
       } else {
-        hintBox.classList.add("hidden");
-        hintBtn.textContent = "Санамж харах";
+        if (hintBox) {
+          hintBox.classList.add("is-hidden");
+        }
+        if (hintBtn) {
+          hintBtn.textContent = "Санамж харах";
+        }
       }
     }
 
-    // Өмнөх карт руу шилжих
     function prevCard() {
       if (currentIndex > 0) {
         currentIndex--;
@@ -1275,7 +963,6 @@ document.getElementById("hariu").textContent = hariu;`,
       }
     }
 
-    // Дараагийн карт руу шилжих
     function nextCard() {
       if (currentIndex < filteredCards.length - 1) {
         currentIndex++;
@@ -1284,12 +971,11 @@ document.getElementById("hariu").textContent = hariu;`,
       }
     }
 
-    // Картуудыг санамсаргүй байдлаар холих (Fisher-Yates энгийн хувилбар)
     function shuffleCards() {
-      for (let i = filteredCards.length - 1; i > 0; i--) {
-        let j = Math.floor(Math.random() * (i + 1));
-        let temp = filteredCards[i];
-        filteredCards[i] = filteredCards[j];
+      for (var idx = filteredCards.length - 1; idx > 0; idx--) {
+        var j = Math.floor(Math.random() * (idx + 1));
+        var temp = filteredCards[idx];
+        filteredCards[idx] = filteredCards[j];
         filteredCards[j] = temp;
       }
       currentIndex = 0;
@@ -1297,34 +983,39 @@ document.getElementById("hariu").textContent = hariu;`,
       renderCurrentCard();
     }
 
-    // Хайлтын оролтыг чагнах
-    const searchInputEl = document.getElementById("searchInput");
+    function handleSearchInput() {
+      searchQuery = this.value;
+      applyFilters();
+    }
+
+    function handleClearSearch() {
+      var inputEl = document.getElementById("searchInput");
+      if (inputEl) {
+        inputEl.value = "";
+      }
+      searchQuery = "";
+      applyFilters();
+    }
+
+    function handleTicketSelectChange() {
+      selectTicket(this.value);
+    }
+
+    var searchInputEl = document.getElementById("searchInput");
     if (searchInputEl) {
-      searchInputEl.addEventListener("input", function () {
-        searchQuery = this.value;
-        applyFilters();
-      });
+      searchInputEl.addEventListener("input", handleSearchInput);
     }
 
-    // Хайлт цэвэрлэх товч
-    const clearSearchBtnEl = document.getElementById("clearSearchBtn");
+    var clearSearchBtnEl = document.getElementById("clearSearchBtn");
     if (clearSearchBtnEl) {
-      clearSearchBtnEl.addEventListener("click", function () {
-        if (searchInputEl) searchInputEl.value = "";
-        searchQuery = "";
-        applyFilters();
-      });
+      clearSearchBtnEl.addEventListener("click", handleClearSearch);
     }
 
-    // Билетийн dropdown өөрчлөгдөх үед шүүх
-    const ticketSelectEl = document.getElementById("ticketSelect");
+    var ticketSelectEl = document.getElementById("ticketSelect");
     if (ticketSelectEl) {
-      ticketSelectEl.addEventListener("change", function () {
-        selectTicket(this.value);
-      });
+      ticketSelectEl.addEventListener("change", handleTicketSelectChange);
     }
 
-    // Хуудас ачааллахад анхны төлөвийг үүсгэнэ
     buildTicketFilters();
     buildQuestionFilters();
     renderCurrentCard();
