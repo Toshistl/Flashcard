@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Flashcards</title>
+  <title>Шалгалтын билетийн флаш карт (52 карт)</title>
   <!-- Tailwind CSS ашиглан цэвэрхэн, уншихад хялбар дизайн үүсгэнэ -->
-  <link href="./output.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
       font-family: "Inter", Arial, sans-serif;
@@ -25,7 +25,6 @@
       transform-style: preserve-3d;
       transition: transform 0.45s ease;
       cursor: pointer;
-      
     }
 
     .flashcard-box.is-flipped {
@@ -113,7 +112,7 @@
       <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label for="ticketSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-            Билетээр шүүх
+            Билетээр шүүх (Dropdown)
           </label>
           <select
             id="ticketSelect"
